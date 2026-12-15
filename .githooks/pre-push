@@ -1,0 +1,9 @@
+#!/bin/sh
+# Smoke-тест і збірка перед відправкою в remote.
+set -e
+
+echo "pre-push: тести"
+npm test
+
+echo "pre-push: збірка"
+npm run -s build

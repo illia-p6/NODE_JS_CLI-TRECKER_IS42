@@ -1,0 +1,25 @@
+#!/bin/sh
+# Перевіряє формат і лінтер лише для змінених файлів, які є в індексі.
+set -e
+
+files=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(js|json|md)$' || true)
+
+if [ -z "$files" ]; then
+  exit 0
+fi
+
+if [ ! -d node_modules ]; then
+  echo "pre-commit: немає node_modules. Запусти: make setup" >&2
+  exit 1
+fi
+
+echo "pre-commit: prettier --check"
+# shellcheck disable=SC2086
+npx --no-install prettier --check $files
+
+js_files=$(echo "$files" | grep -E '\.js$' || true)
+if [ -n "$js_files" ]; then
+  echo "pre-commit: eslint"
+  # shellcheck disable=SC2086
+  npx --no-install eslint $js_files
+fi
